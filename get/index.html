@@ -12,8 +12,17 @@
 /* Before launch (launch.json has no foundingStart yet) this page shows "coming soon" with calendar reminders and Instagram.
    From launch day it sends phones straight to their store; computers see both buttons. */
 (function(){
+  /* Poster and flyer QR codes go to /p/, /f/ or /b/, which forward here with ?s=<source>.
+     The source is passed on to the stores so downloads can be counted per design. */
+  var src=(new URLSearchParams(location.search).get('s')||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16);
+  var APPLE_PT='';  /* App Store Connect provider token (public). Leave empty until known. */
   var ios='https://apps.apple.com/app/id6838387686';
   var android='https://play.google.com/store/apps/details?id=com.gymsmith.app';
+  if(src){
+    if(APPLE_PT) ios+='?pt='+APPLE_PT+'&ct='+src+'&mt=8';
+    android+='&referrer='+encodeURIComponent('utm_source='+src+'&utm_medium=print&utm_campaign=launch');
+  }
+  window.__stores={ios:ios,android:android};
   var ua=navigator.userAgent||'';
   var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var isAndroid=/Android/i.test(ua);
@@ -77,12 +86,14 @@ html.ios #r-google,html.ios #r-google2,html.android #r-apple{display:none}
 </div>
 <div class="live-only">
 <div class="stores">
-<a href="https://apps.apple.com/app/id6838387686">App Store (iPhone)</a>
-<a href="https://play.google.com/store/apps/details?id=com.gymsmith.app">Google Play (Android)</a>
+<a id="s-ios" href="https://apps.apple.com/app/id6838387686">App Store (iPhone)</a>
+<a id="s-android" href="https://play.google.com/store/apps/details?id=com.gymsmith.app">Google Play (Android)</a>
 </div>
 <p class="muted">Try it free for 2 weeks. No account, no adverts, no subscription.</p>
 </div>
 <footer class="muted">© 2026 Savva Spanos · <a href="../privacy/">Privacy policy</a> · <a href="../support/">Support</a></footer>
 </main>
+<script>document.getElementById('s-ios').href=window.__stores.ios;document.getElementById('s-android').href=window.__stores.android;</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "814031606556432ba8ecf7af679c7dcd"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
