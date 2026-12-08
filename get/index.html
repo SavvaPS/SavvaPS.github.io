@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../style.css">
 <script>
-/* Before launch (launch.json has no foundingStart yet) this page shows "coming in January".
+/* Before launch (launch.json has no foundingStart yet) this page shows "coming soon" with calendar reminders and Instagram.
    From launch day it sends phones straight to their store; computers see both buttons. */
 (function(){
   var ios='https://apps.apple.com/app/id6838387686';
@@ -17,18 +17,38 @@
   var ua=navigator.userAgent||'';
   var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var isAndroid=/Android/i.test(ua);
+  var root=document.documentElement;
+  function set(c){ root.className=c+(isIOS?' ios':isAndroid?' android':''); }
+  function gcal(title, day, details){
+    var d=day.replace(/-/g,'');
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+d+'T090000Z/'+d+'T091500Z&details='+encodeURIComponent(details);
+  }
   fetch('../launch.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
     if(j&&j.foundingStart){
       if(isIOS) location.replace(ios); else if(isAndroid) location.replace(android);
-      else document.documentElement.className='live';
-    } else document.documentElement.className='soon';
-  }).catch(function(){ document.documentElement.className='live'; });
+      else set('live');
+      return;
+    }
+    set('soon');
+    var ld=j&&j.launchDate;
+    if(ld && /^\d{4}-\d{2}-\d{2}$/.test(ld)){
+      var t=new Date(ld+'T12:00:00Z'), last=new Date(t.getTime()+13*864e5);
+      var fmt=function(x){ return x.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}); };
+      var iso=function(x){ return x.toISOString().slice(0,10); };
+      document.getElementById('ld').textContent='on '+fmt(t);
+      document.getElementById('r-google').href=gcal('GymSmith is out: download it free for life', ld, 'Download GymSmith today to become a founding member and get it free for life. https://savvaps.github.io/get/');
+      document.getElementById('r-google2').href=gcal('Last day to get GymSmith free for life', iso(last), 'Today is the last day to download GymSmith and become a founding member, free for life. https://savvaps.github.io/get/');
+      document.getElementById('lastline').textContent=' and the last free-for-life day ('+fmt(last)+')';
+    } else document.getElementById('remind').style.display='none';
+  }).catch(function(){ set('live'); });
 })();
 </script>
 <style>
 .stores{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
 .live-only,.soon-only{display:none}
 html.live .live-only,html.soon .soon-only{display:block}
+.stores a.alt{background:var(--surface);color:var(--accent);border:1px solid var(--line)}
+html.ios #r-google,html.ios #r-google2,html.android #r-apple{display:none}
 .stores a{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:12px}
 </style>
 </head>
@@ -43,8 +63,16 @@ html.live .live-only,html.soon .soon-only{display:block}
 </div>
 </div>
 <div class="soon-only">
-<div class="card"><p><strong>Launching in January on iPhone and Android.</strong></p>
-<p>Download in the first two weeks after launch and it's free for life. Follow us to hear the moment it's live.</p></div>
+<div class="card"><p><strong>Launching <span id="ld">in January</span> on iPhone and Android.</strong></p>
+<p>Download in the first two weeks after launch and it's free for life.</p></div>
+<h2>Get a reminder</h2>
+<p class="muted">Adds launch day<span id="lastline"> and the last day of the free-for-life window</span> to your calendar, with an alert. No email needed.</p>
+<div class="stores" id="remind">
+<a id="r-apple" href="gymsmith-reminders.ics">Add to Apple Calendar</a>
+<a id="r-google" href="#">Add launch day to Google Calendar</a>
+<a id="r-google2" class="alt" href="#">Add the last free-for-life day</a>
+</div>
+<h2>Follow for launch news and workout tips</h2>
 <div class="stores"><a href="https://www.instagram.com/gymsmith.app/">Follow @gymsmith.app on Instagram</a></div>
 </div>
 <div class="live-only">
